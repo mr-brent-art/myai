@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A.I. — Acronym Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            950: '#07090e',
+                            900: '#0d111a',
+                            800: '#161c2c',
+                            700: '#232d45',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slot-blur': 'slotBlur 0.12s linear infinite',
+                    },
+                    keyframes: {
+                        slotBlur: {
+                            '0%, 100%': { transform: 'translateY(-3px)', filter: 'blur(1px)' },
+                            '50%': { transform: 'translateY(3px)', filter: 'blur(1.5px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle grid background */
+        .bg-grid-pattern {
+            background-size: 32px 32px;
+            background-image: 
+                linear-gradient(to right, rgba(99, 102, 241, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
+        }
+        .dark .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+        }
+
+        /* Custom scrollbar for favorites drawer */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+
+        /* Card flip / pop transition */
+        .word-reveal {
+            animation: wordPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes wordPop {
+            0% {
+                opacity: 0.4;
+                transform: translateY(10px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-cyber-950 dark:text-slate-100 bg-grid-pattern transition-colors duration-300 flex flex-col selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+
+    <!-- Ambient Glow Orbs -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/15 dark:bg-indigo-600/15 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="absolute top-1/2 -right-32 w-96 h-96 bg-cyan-500/15 dark:bg-cyan-500/10 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-cyber-900/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-500 flex items-center justify-center text-white font-mono font-bold text-lg shadow-lg shadow-indigo-500/25">
+                    A.I.
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">Acronym Engine</h1>
+                    <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">v2.6 // SEMANTIC SYNTHESIZER</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Favorites Drawer Trigger -->
+                <button id="openFavoritesBtn" type="button" class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-cyber-800 dark:hover:bg-cyber-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/70 transition-all active:scale-95">
+                    <svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+                    </svg>
+                    <span class="hidden sm:inline">Saved</span>
+                    <span id="favCountBadge" class="inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-mono font-bold rounded-md bg-indigo-500/15 text-indigo-600 dark:bg-indigo-500/25 dark:text-indigo-300">0</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggleBtn" type="button" aria-label="Toggle color theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-cyber-800 dark:hover:bg-cyber-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700/70 transition-all active:scale-95">
+                    <!-- Sun icon (shown in dark mode) -->
+                    <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <!-- Moon icon (shown in light mode) -->
+                    <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-between gap-8">
+        
+        <!-- Category / Vibe Selector Pills -->
+        <section aria-label="Vibe Filter" class="flex flex-col items-center gap-3">
+            <span class="text-xs font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500">Select Vibe Matrix</span>
+            <div id="categoryContainer" class="flex flex-wrap items-center justify-center gap-2">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- Primary Acronym Display Card -->
+        <section class="relative w-full">
+            <div class="rounded-3xl bg-white/90 dark:bg-cyber-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-slate-900/5 dark:shadow-black/50 p-5 sm:p-8 md:p-10 transition-all">
+                
+                <!-- Top Card Metadata & Quick Actions -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-6 mb-6 border-b border-slate-100 dark:border-slate-800/80">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span id="activeVibeLabel" class="text-xs font-mono font-medium uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-2.5 py-1 rounded-lg">
+                            All / Mix
+                        </span>
+                        <span id="poolStatsLabel" class="hidden sm:inline-block text-[11px] font-mono text-slate-400 dark:text-slate-500">
+                            <!-- Word count injected via JS -->
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Copy Button -->
+                        <button id="copyBtn" type="button" title="Copy acronym and definition" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-cyber-800 dark:hover:bg-cyber-700 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition-all active:scale-95">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+
+                        <!-- Favorite / Heart Button -->
+                        <button id="favoriteBtn" type="button" title="Save to favorites" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-rose-50 dark:bg-cyber-800 dark:hover:bg-rose-950/40 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition-all active:scale-95">
+                            <svg id="heartIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                            <span id="favoriteBtnText">Save</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dual Slot Cards Grid ('A' and 'I') -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    
+                    <!-- 'A' Word Slot -->
+                    <div id="cardA" class="group relative rounded-2xl p-5 sm:p-6 bg-slate-50/90 dark:bg-cyber-800/60 border-2 border-slate-200/80 dark:border-slate-700/70 transition-all duration-200 flex flex-col justify-between min-h-[168px]">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-5xl sm:text-6xl font-extrabold font-mono bg-gradient-to-br from-indigo-500 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent select-none">A</span>
+                                <span class="text-2xl sm:text-3xl font-mono font-bold text-slate-300 dark:text-slate-600 select-none">.</span>
+                            </div>
+
+                            <!-- Lock 'A' Button -->
+                            <button id="lockABtn" type="button" aria-label="Lock A word" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-medium bg-white dark:bg-cyber-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 shadow-sm transition-all active:scale-95">
+                                <svg id="lockAIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                                </svg>
+                                <span id="lockAText">Unlocked</span>
+                            </button>
+                        </div>
+
+                        <div class="mt-4 overflow-hidden">
+                            <div id="wordADisplay" class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white break-words">
+                                Awesome
+                            </div>
+                            <div id="tagADisplay" class="mt-1.5 text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                                Superheroes & Magic
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 'I' Word Slot -->
+                    <div id="cardI" class="group relative rounded-2xl p-5 sm:p-6 bg-slate-50/90 dark:bg-cyber-800/60 border-2 border-slate-200/80 dark:border-slate-700/70 transition-all duration-200 flex flex-col justify-between min-h-[168px]">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-5xl sm:text-6xl font-extrabold font-mono bg-gradient-to-br from-cyan-500 to-indigo-600 dark:from-cyan-400 dark:to-indigo-400 bg-clip-text text-transparent select-none">I</span>
+                                <span class="text-2xl sm:text-3xl font-mono font-bold text-slate-300 dark:text-slate-600 select-none">.</span>
+                            </div>
+
+                            <!-- Lock 'I' Button -->
+                            <button id="lockIBtn" type="button" aria-label="Lock I word" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-medium bg-white dark:bg-cyber-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 shadow-sm transition-all active:scale-95">
+                                <svg id="lockIIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                                </svg>
+                                <span id="lockIText">Unlocked</span>
+                            </button>
+                        </div>
+
+                        <div class="mt-4 overflow-hidden">
+                            <div id="wordIDisplay" class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white break-words">
+                                Iguana
+                            </div>
+                            <div id="tagIDisplay" class="mt-1.5 text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                                Animals & Creatures
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Primary Generate CTA Section -->
+        <section class="flex flex-col items-center justify-center gap-3 pb-4">
+            <button id="generateBtn" type="button" class="group relative w-full sm:w-auto min-w-[260px] px-8 py-4 rounded-2xl font-bold text-base sm:text-lg text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 hover:from-indigo-500 hover:via-purple-500 hover:to-cyan-500 shadow-xl shadow-indigo-500/25 dark:shadow-indigo-900/40 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-3 overflow-hidden">
+                <svg id="diceIcon" class="w-5 h-5 transition-transform duration-500 group-hover:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Generate A.I.</span>
+            </button>
+            <p class="text-xs font-mono text-slate-400 dark:text-slate-500 hidden sm:flex items-center gap-1.5">
+                Press <kbd class="px-2 py-0.5 text-[11px] font-semibold bg-white dark:bg-cyber-800 border border-slate-200 dark:border-slate-700 rounded-md shadow-sm text-slate-600 dark:text-slate-300">Spacebar</kbd> to spin again!
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Slide-Over Favorites Drawer Backdrop -->
+    <div id="drawerBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Slide-Over Favorites Drawer -->
+    <aside id="favoritesDrawer" aria-label="Saved Acronyms" class="fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-cyber-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <svg class="w-5 h-5 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+                </svg>
+                <h2 class="font-bold text-lg">Saved Acronyms</h2>
+                <span id="drawerCountBadge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-cyber-800 text-slate-600 dark:text-slate-300">0</span>
+            </div>
+            <button id="closeDrawerBtn" type="button" aria-label="Close drawer" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-cyber-800 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Drawer Content List -->
+        <div id="favoritesList" class="flex-1 overflow-y-auto p-5 space-y-3">
+            <!-- Populated dynamically -->
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-cyber-950/50 flex items-center justify-between">
+            <span class="text-xs text-slate-500 dark:text-slate-400">Stored locally in your browser</span>
+            <button id="clearAllFavsBtn" type="button" class="text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline hidden">
+                Clear All
+            </button>
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-medium text-sm shadow-xl flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="toastMessage">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. KID-FRIENDLY DICTIONARY DATA FOR 8-YEAR-OLDS
+         * ============================================================================
+         * Categories:
+         * - 'all': All / Mix
+         * - 'animals': Animals & Creatures
+         * - 'silly': Silly & Goofy
+         * - 'space': Space & Robots
+         * - 'heroes': Superheroes & Magic
+         * - 'snacks': Yummy Snacks
+         * - 'dinos': Dinosaurs & Monsters
+         * - 'sports': Sports & Games
+         * - 'nature': Nature & Weather
+         * - 'arts': Music & Art
+         */
+        const CATEGORIES = [
+            { id: 'all', label: 'All / Mix', icon: '🌈' },
+            { id: 'animals', label: 'Animals & Creatures', icon: '🦎' },
+            { id: 'dinos', label: 'Dinosaurs & Monsters', icon: '🦖' },
+            { id: 'silly', label: 'Silly & Goofy', icon: '🤪' },
+            { id: 'space', label: 'Space & Robots', icon: '🚀' },
+            { id: 'heroes', label: 'Superheroes & Magic', icon: '⚡' },
+            { id: 'snacks', label: 'Yummy Snacks', icon: '🍦' },
+            { id: 'sports', label: 'Sports & Games', icon: '⚽' },
+            { id: 'nature', label: 'Nature & Weather', icon: '🌋' },
+            { id: 'arts', label: 'Music & Art', icon: '🎨' }
+        ];
+
+        const A_WORDS = [
+            // Animals & Creatures (32)
+            { word: 'Alligator', cat: 'animals' },
+            { word: 'Alpaca', cat: 'animals' },
+            { word: 'Armadillo', cat: 'animals' },
+            { word: 'Axolotl', cat: 'animals' },
+            { word: 'Antelope', cat: 'animals' },
+            { word: 'Anteater', cat: 'animals' },
+            { word: 'Albatross', cat: 'animals' },
+            { word: 'Angelfish', cat: 'animals' },
+            { word: 'Arctic-Fox', cat: 'animals' },
+            { word: 'Anaconda', cat: 'animals' },
+            { word: 'Ant', cat: 'animals' },
+            { word: 'Aardvark', cat: 'animals' },
+            { word: 'Amphibian', cat: 'animals' },
+            { word: 'Arctic-Wolf', cat: 'animals' },
+            { word: 'Arctic-Hare', cat: 'animals' },
+            { word: 'Arctic-Seal', cat: 'animals' },
+            { word: 'African-Elephant', cat: 'animals' },
+            { word: 'African-Lion', cat: 'animals' },
+            { word: 'Asian-Elephant', cat: 'animals' },
+            { word: 'Alaskan-Husky', cat: 'animals' },
+            { word: 'Alaskan-Malamute', cat: 'animals' },
+            { word: 'American-Bison', cat: 'animals' },
+            { word: 'American-Eagle', cat: 'animals' },
+            { word: 'Ape', cat: 'animals' },
+            { word: 'Argali-Sheep', cat: 'animals' },
+            { word: 'Avocet', cat: 'animals' },
+            { word: 'Aye-Aye', cat: 'animals' },
+            { word: 'Azure-Jay', cat: 'animals' },
+            { word: 'Amazon-Parrot', cat: 'animals' },
+            { word: 'Atlas-Moth', cat: 'animals' },
+            { word: 'Army-Ant', cat: 'animals' },
+            { word: 'Australian-Shepherd', cat: 'animals' },
+
+            // Dinosaurs & Monsters (31)
+            { word: 'Allosaurus', cat: 'dinos' },
+            { word: 'Ankylosaurus', cat: 'dinos' },
+            { word: 'Apatosaurus', cat: 'dinos' },
+            { word: 'Archaeopteryx', cat: 'dinos' },
+            { word: 'Argentinosaurus', cat: 'dinos' },
+            { word: 'Albertosaurus', cat: 'dinos' },
+            { word: 'Amargasaurus', cat: 'dinos' },
+            { word: 'Abelisaurus', cat: 'dinos' },
+            { word: 'Achelousaurus', cat: 'dinos' },
+            { word: 'Acrocanthosaurus', cat: 'dinos' },
+            { word: 'Agilisaurus', cat: 'dinos' },
+            { word: 'Alamosaurus', cat: 'dinos' },
+            { word: 'Alioramus', cat: 'dinos' },
+            { word: 'Anchiornis', cat: 'dinos' },
+            { word: 'Anzu', cat: 'dinos' },
+            { word: 'Archelon', cat: 'dinos' },
+            { word: 'Arsinoitherium', cat: 'dinos' },
+            { word: 'Atlascopcosaurus', cat: 'dinos' },
+            { word: 'Aucasaurus', cat: 'dinos' },
+            { word: 'Auroraceratops', cat: 'dinos' },
+            { word: 'Australovenator', cat: 'dinos' },
+            { word: 'Austroraptor', cat: 'dinos' },
+            { word: 'Avaceratops', cat: 'dinos' },
+            { word: 'Avimimus', cat: 'dinos' },
+            { word: 'Abominable-Snowman', cat: 'dinos' },
+            { word: 'Ancient-Dragon', cat: 'dinos' },
+            { word: 'Armor-Monster', cat: 'dinos' },
+            { word: 'Amber-Fossil', cat: 'dinos' },
+            { word: 'Apex-Dino', cat: 'dinos' },
+            { word: 'Arctic-Yeti', cat: 'dinos' },
+            { word: 'Abyss-Kraken', cat: 'dinos' },
+
+            // Silly & Goofy (32)
+            { word: 'Applesauce', cat: 'silly' },
+            { word: 'Acrobatic', cat: 'silly' },
+            { word: 'Awkward', cat: 'silly' },
+            { word: 'Astronomical', cat: 'silly' },
+            { word: 'Abracadabra', cat: 'silly' },
+            { word: 'Antsy', cat: 'silly' },
+            { word: 'Artistic', cat: 'silly' },
+            { word: 'Airborne', cat: 'silly' },
+            { word: 'Amusing', cat: 'silly' },
+            { word: 'Astonishing', cat: 'silly' },
+            { word: 'Animated', cat: 'silly' },
+            { word: 'Adventurous', cat: 'silly' },
+            { word: 'Alphabet', cat: 'silly' },
+            { word: 'Absurd', cat: 'silly' },
+            { word: 'Alarming', cat: 'silly' },
+            { word: 'All-Thumbs', cat: 'silly' },
+            { word: 'Amazed', cat: 'silly' },
+            { word: 'Angle-Wiggle', cat: 'silly' },
+            { word: 'Antler-Hat', cat: 'silly' },
+            { word: 'Apple-Cheeked', cat: 'silly' },
+            { word: 'Apron-Wearing', cat: 'silly' },
+            { word: 'Arm-Flapping', cat: 'silly' },
+            { word: 'Astro-Goof', cat: 'silly' },
+            { word: 'Awe-Struck', cat: 'silly' },
+            { word: 'Air-Guitar', cat: 'silly' },
+            { word: 'Accordion-Pants', cat: 'silly' },
+            { word: 'Alley-Oop', cat: 'silly' },
+            { word: 'Antics', cat: 'silly' },
+            { word: 'Apprentice-Clown', cat: 'silly' },
+            { word: 'Arched-Eyebrow', cat: 'silly' },
+            { word: 'Armchair-Captain', cat: 'silly' },
+            { word: 'Automatic-Giggle', cat: 'silly' },
+
+            // Space & Robots (32)
+            { word: 'Astronaut', cat: 'space' },
+            { word: 'Asteroid', cat: 'space' },
+            { word: 'Alien', cat: 'space' },
+            { word: 'Android', cat: 'space' },
+            { word: 'Aero-Jet', cat: 'space' },
+            { word: 'Anti-Gravity', cat: 'space' },
+            { word: 'Astro-Bot', cat: 'space' },
+            { word: 'Antenna', cat: 'space' },
+            { word: 'Automated', cat: 'space' },
+            { word: 'Atomic', cat: 'space' },
+            { word: 'Airship', cat: 'space' },
+            { word: 'Alpha-Ray', cat: 'space' },
+            { word: 'Astro-Rover', cat: 'space' },
+            { word: 'Andromeda', cat: 'space' },
+            { word: 'Apollo-Rocket', cat: 'space' },
+            { word: 'Artificial', cat: 'space' },
+            { word: 'Astrophysics', cat: 'space' },
+            { word: 'Atmosphere', cat: 'space' },
+            { word: 'Auto-Pilot', cat: 'space' },
+            { word: 'Auxiliary', cat: 'space' },
+            { word: 'Astro-Base', cat: 'space' },
+            { word: 'Astro-Helmet', cat: 'space' },
+            { word: 'Astro-Suit', cat: 'space' },
+            { word: 'Astro-Shuttle', cat: 'space' },
+            { word: 'Alien-Saucer', cat: 'space' },
+            { word: 'Alloy-Bot', cat: 'space' },
+            { word: 'Alpha-Centauri', cat: 'space' },
+            { word: 'Airlock', cat: 'space' },
+            { word: 'Afterburner', cat: 'space' },
+            { word: 'Apogee', cat: 'space' },
+            { word: 'Asteroid-Belt', cat: 'space' },
+            { word: 'Astro-Lab', cat: 'space' },
+
+            // Superheroes & Magic (32)
+            { word: 'Awesome', cat: 'heroes' },
+            { word: 'Amazing', cat: 'heroes' },
+            { word: 'Adventure', cat: 'heroes' },
+            { word: 'Armor', cat: 'heroes' },
+            { word: 'Amulet', cat: 'heroes' },
+            { word: 'Alchemy', cat: 'heroes' },
+            { word: 'Aqua-Power', cat: 'heroes' },
+            { word: 'Archer', cat: 'heroes' },
+            { word: 'Atlantis', cat: 'heroes' },
+            { word: 'Aura', cat: 'heroes' },
+            { word: 'Agile', cat: 'heroes' },
+            { word: 'All-Star', cat: 'heroes' },
+            { word: 'Action', cat: 'heroes' },
+            { word: 'Arcane', cat: 'heroes' },
+            { word: 'Artifact', cat: 'heroes' },
+            { word: 'Astonish', cat: 'heroes' },
+            { word: 'Avalon', cat: 'heroes' },
+            { word: 'Awakening', cat: 'heroes' },
+            { word: 'Aero-Shield', cat: 'heroes' },
+            { word: 'Alpha-Hero', cat: 'heroes' },
+            { word: 'Amber-Wand', cat: 'heroes' },
+            { word: 'Angel-Wings', cat: 'heroes' },
+            { word: 'Animal-Whisperer', cat: 'heroes' },
+            { word: 'Anti-Villain', cat: 'heroes' },
+            { word: 'Apprentice-Wizard', cat: 'heroes' },
+            { word: 'Aqua-Jet', cat: 'heroes' },
+            { word: 'Arc-Lightning', cat: 'heroes' },
+            { word: 'Armor-Plated', cat: 'heroes' },
+            { word: 'Arrow-Storm', cat: 'heroes' },
+            { word: 'Astral-Cape', cat: 'heroes' },
+            { word: 'Aura-Blast', cat: 'heroes' },
+            { word: 'Adventure-Quest', cat: 'heroes' },
+
+            // Yummy Snacks (32)
+            { word: 'Apple-Pie', cat: 'snacks' },
+            { word: 'Avocado', cat: 'snacks' },
+            { word: 'Apricot', cat: 'snacks' },
+            { word: 'Almond', cat: 'snacks' },
+            { word: 'Animal-Cracker', cat: 'snacks' },
+            { word: 'Apple-Juice', cat: 'snacks' },
+            { word: 'Artichoke', cat: 'snacks' },
+            { word: 'Apple-Crisp', cat: 'snacks' },
+            { word: 'Ambrosia', cat: 'snacks' },
+            { word: 'Angel-Cake', cat: 'snacks' },
+            { word: 'Apple-Tart', cat: 'snacks' },
+            { word: 'Acai-Bowl', cat: 'snacks' },
+            { word: 'Apple-Cider', cat: 'snacks' },
+            { word: 'Apple-Fritter', cat: 'snacks' },
+            { word: 'Apple-Turnover', cat: 'snacks' },
+            { word: 'Apple-Dumpling', cat: 'snacks' },
+            { word: 'Almond-Butter', cat: 'snacks' },
+            { word: 'Almond-Cookie', cat: 'snacks' },
+            { word: 'Almond-Milk', cat: 'snacks' },
+            { word: 'Apricot-Jam', cat: 'snacks' },
+            { word: 'Avocado-Toast', cat: 'snacks' },
+            { word: 'Asparagus', cat: 'snacks' },
+            { word: 'Alphabet-Soup', cat: 'snacks' },
+            { word: 'Apple-Slice', cat: 'snacks' },
+            { word: 'Apple-Strudel', cat: 'snacks' },
+            { word: 'Apple-Chips', cat: 'snacks' },
+            { word: 'Apricot-Tart', cat: 'snacks' },
+            { word: 'Angel-Food', cat: 'snacks' },
+            { word: 'Anise-Cookie', cat: 'snacks' },
+            { word: 'Artisan-Bread', cat: 'snacks' },
+            { word: 'Apple-Muffin', cat: 'snacks' },
+            { word: 'Apple-Donut', cat: 'snacks' },
+
+            // Sports & Games (31)
+            { word: 'Ace', cat: 'sports' },
+            { word: 'Athlete', cat: 'sports' },
+            { word: 'Archery', cat: 'sports' },
+            { word: 'Arena', cat: 'sports' },
+            { word: 'All-Around', cat: 'sports' },
+            { word: 'Arcade', cat: 'sports' },
+            { word: 'Assist', cat: 'sports' },
+            { word: 'Athletics', cat: 'sports' },
+            { word: 'Award', cat: 'sports' },
+            { word: 'Air-Hockey', cat: 'sports' },
+            { word: 'Alley-Cat', cat: 'sports' },
+            { word: 'Alpine-Ski', cat: 'sports' },
+            { word: 'Amateur', cat: 'sports' },
+            { word: 'Anchor-Leg', cat: 'sports' },
+            { word: 'Angle-Shot', cat: 'sports' },
+            { word: 'Aqua-Swim', cat: 'sports' },
+            { word: 'Arm-Wrestling', cat: 'sports' },
+            { word: 'Arrow-Target', cat: 'sports' },
+            { word: 'Astro-Turf', cat: 'sports' },
+            { word: 'Auto-Racing', cat: 'sports' },
+            { word: 'Avatar', cat: 'sports' },
+            { word: 'Away-Team', cat: 'sports' },
+            { word: 'Action-Figure', cat: 'sports' },
+            { word: 'Adventure-Game', cat: 'sports' },
+            { word: 'Air-Dribble', cat: 'sports' },
+            { word: 'All-Pro', cat: 'sports' },
+            { word: 'Arcade-Token', cat: 'sports' },
+            { word: 'Arena-Champ', cat: 'sports' },
+            { word: 'Athletic-Shoe', cat: 'sports' },
+            { word: 'Award-Trophy', cat: 'sports' },
+            { word: 'Ace-Pitcher', cat: 'sports' },
+
+            // Nature & Weather (31)
+            { word: 'Avalanche', cat: 'nature' },
+            { word: 'Aurora', cat: 'nature' },
+            { word: 'Autumn', cat: 'nature' },
+            { word: 'Acorn', cat: 'nature' },
+            { word: 'Archipelago', cat: 'nature' },
+            { word: 'Atoll', cat: 'nature' },
+            { word: 'Ash-Tree', cat: 'nature' },
+            { word: 'Aspen', cat: 'nature' },
+            { word: 'Azalea', cat: 'nature' },
+            { word: 'Aster', cat: 'nature' },
+            { word: 'Aloe', cat: 'nature' },
+            { word: 'Amber', cat: 'nature' },
+            { word: 'Amethyst', cat: 'nature' },
+            { word: 'Agate', cat: 'nature' },
+            { word: 'Aquamarine', cat: 'nature' },
+            { word: 'Amazon-River', cat: 'nature' },
+            { word: 'Andes-Peak', cat: 'nature' },
+            { word: 'Arctic-Ocean', cat: 'nature' },
+            { word: 'Atlantic-Wave', cat: 'nature' },
+            { word: 'Afternoon-Rain', cat: 'nature' },
+            { word: 'Air-Current', cat: 'nature' },
+            { word: 'Algae', cat: 'nature' },
+            { word: 'Alpine-Meadow', cat: 'nature' },
+            { word: 'Amber-Leaf', cat: 'nature' },
+            { word: 'Ancient-Oak', cat: 'nature' },
+            { word: 'Antarctic-Ice', cat: 'nature' },
+            { word: 'April-Shower', cat: 'nature' },
+            { word: 'Arbor', cat: 'nature' },
+            { word: 'Arctic-Breeze', cat: 'nature' },
+            { word: 'Arroyo', cat: 'nature' },
+            { word: 'Autumn-Wind', cat: 'nature' },
+
+            // Music & Art (31)
+            { word: 'Accordion', cat: 'arts' },
+            { word: 'Acoustic', cat: 'arts' },
+            { word: 'Acrylic', cat: 'arts' },
+            { word: 'Alto', cat: 'arts' },
+            { word: 'Animation', cat: 'arts' },
+            { word: 'Anthem', cat: 'arts' },
+            { word: 'Applause', cat: 'arts' },
+            { word: 'Aquarelle', cat: 'arts' },
+            { word: 'Arabesque', cat: 'arts' },
+            { word: 'Aria', cat: 'arts' },
+            { word: 'Arpeggio', cat: 'arts' },
+            { word: 'Arrangement', cat: 'arts' },
+            { word: 'Art-Studio', cat: 'arts' },
+            { word: 'Artisan', cat: 'arts' },
+            { word: 'Artwork', cat: 'arts' },
+            { word: 'Audience', cat: 'arts' },
+            { word: 'Audition', cat: 'arts' },
+            { word: 'Autograph', cat: 'arts' },
+            { word: 'Avant-Garde', cat: 'arts' },
+            { word: 'Abstract-Art', cat: 'arts' },
+            { word: 'Acappella', cat: 'arts' },
+            { word: 'Accent-Note', cat: 'arts' },
+            { word: 'Air-Brush', cat: 'arts' },
+            { word: 'Album', cat: 'arts' },
+            { word: 'Allegro', cat: 'arts' },
+            { word: 'Andante', cat: 'arts' },
+            { word: 'Anime', cat: 'arts' },
+            { word: 'Art-Easel', cat: 'arts' },
+            { word: 'Art-Gallery', cat: 'arts' },
+            { word: 'Art-Pencil', cat: 'arts' },
+            { word: 'Audio-Beat', cat: 'arts' }
+        ];
+
+        const I_WORDS = [
+            // Animals & Creatures (32)
+            { word: 'Iguana', cat: 'animals' },
+            { word: 'Impala', cat: 'animals' },
+            { word: 'Inchworm', cat: 'animals' },
+            { word: 'Insect', cat: 'animals' },
+            { word: 'Ibex', cat: 'animals' },
+            { word: 'Ibis', cat: 'animals' },
+            { word: 'Irish-Setter', cat: 'animals' },
+            { word: 'Ice-Bear', cat: 'animals' },
+            { word: 'Indri', cat: 'animals' },
+            { word: 'Iguana-King', cat: 'animals' },
+            { word: 'Island-Turtle', cat: 'animals' },
+            { word: 'Inca-Tern', cat: 'animals' },
+            { word: 'Ivory-Gull', cat: 'animals' },
+            { word: 'Indian-Elephant', cat: 'animals' },
+            { word: 'Indian-Rhino', cat: 'animals' },
+            { word: 'Irish-Wolfhound', cat: 'animals' },
+            { word: 'Italian-Greyhound', cat: 'animals' },
+            { word: 'Icelandic-Horse', cat: 'animals' },
+            { word: 'Iberian-Lynx', cat: 'animals' },
+            { word: 'Imperial-Moth', cat: 'animals' },
+            { word: 'Imperial-Penguin', cat: 'animals' },
+            { word: 'Indigo-Bunting', cat: 'animals' },
+            { word: 'Indigo-Snake', cat: 'animals' },
+            { word: 'Island-Fox', cat: 'animals' },
+            { word: 'Island-Gecko', cat: 'animals' },
+            { word: 'Isopod', cat: 'animals' },
+            { word: 'Ivory-Billed-Woodpecker', cat: 'animals' },
+            { word: 'Ice-Fish', cat: 'animals' },
+            { word: 'Iguana-Baby', cat: 'animals' },
+            { word: 'Inland-Taipan', cat: 'animals' },
+            { word: 'Insectivore', cat: 'animals' },
+            { word: 'Irish-Terrier', cat: 'animals' },
+
+            // Dinosaurs & Monsters (31)
+            { word: 'Iguanodon', cat: 'dinos' },
+            { word: 'Ichthyosaurus', cat: 'dinos' },
+            { word: 'Indominus', cat: 'dinos' },
+            { word: 'Indoraptor', cat: 'dinos' },
+            { word: 'Irritator', cat: 'dinos' },
+            { word: 'Isisaurus', cat: 'dinos' },
+            { word: 'Ichthyovenator', cat: 'dinos' },
+            { word: 'Ignavusaurus', cat: 'dinos' },
+            { word: 'Iliosuchus', cat: 'dinos' },
+            { word: 'Ilokelesia', cat: 'dinos' },
+            { word: 'Incisivosaurus', cat: 'dinos' },
+            { word: 'Indosuchus', cat: 'dinos' },
+            { word: 'Ingenia', cat: 'dinos' },
+            { word: 'Inosaurus', cat: 'dinos' },
+            { word: 'Itemirus', cat: 'dinos' },
+            { word: 'Iuticosaurus', cat: 'dinos' },
+            { word: 'Ice-Age-Mammoth', cat: 'dinos' },
+            { word: 'Ice-Dragon', cat: 'dinos' },
+            { word: 'Ice-Golem', cat: 'dinos' },
+            { word: 'Ice-Monster', cat: 'dinos' },
+            { word: 'Imp-Goblin', cat: 'dinos' },
+            { word: 'Inferno-Beast', cat: 'dinos' },
+            { word: 'Invisible-Beast', cat: 'dinos' },
+            { word: 'Iron-Dino', cat: 'dinos' },
+            { word: 'Iron-Golem', cat: 'dinos' },
+            { word: 'Island-Monster', cat: 'dinos' },
+            { word: 'Ivory-Tusk', cat: 'dinos' },
+            { word: 'Ice-Griffin', cat: 'dinos' },
+            { word: 'Ice-Hydra', cat: 'dinos' },
+            { word: 'Ice-Wyvern', cat: 'dinos' },
+            { word: 'Ichthyornis', cat: 'dinos' },
+
+            // Silly & Goofy (32)
+            { word: 'Icicle', cat: 'silly' },
+            { word: 'Invisible', cat: 'silly' },
+            { word: 'Itchy', cat: 'silly' },
+            { word: 'Inflatable', cat: 'silly' },
+            { word: 'Igloo', cat: 'silly' },
+            { word: 'Inkblot', cat: 'silly' },
+            { word: 'Indoor-Slide', cat: 'silly' },
+            { word: 'Ice-Skates', cat: 'silly' },
+            { word: 'Icky-Sticky', cat: 'silly' },
+            { word: 'Imaginative', cat: 'silly' },
+            { word: 'Inside-Out', cat: 'silly' },
+            { word: 'Igloo-Fort', cat: 'silly' },
+            { word: 'Ink-Stamp', cat: 'silly' },
+            { word: 'Ice-Cube-Nose', cat: 'silly' },
+            { word: 'Idiom', cat: 'silly' },
+            { word: 'Illogical', cat: 'silly' },
+            { word: 'Imitation', cat: 'silly' },
+            { word: 'Impatient', cat: 'silly' },
+            { word: 'Imposter', cat: 'silly' },
+            { word: 'Improbable', cat: 'silly' },
+            { word: 'In-A-Pickle', cat: 'silly' },
+            { word: 'Inch-By-Inch', cat: 'silly' },
+            { word: 'Incognito', cat: 'silly' },
+            { word: 'Incredible-Hiccup', cat: 'silly' },
+            { word: 'Indoor-Picnic', cat: 'silly' },
+            { word: 'Inflated-Duck', cat: 'silly' },
+            { word: 'Ink-Spot', cat: 'silly' },
+            { word: 'Inquisitive', cat: 'silly' },
+            { word: 'Instant-Sneeze', cat: 'silly' },
+            { word: 'Invention-Fail', cat: 'silly' },
+            { word: 'Inverted', cat: 'silly' },
+            { word: 'Itchy-Sweater', cat: 'silly' },
+
+            // Space & Robots (32)
+            { word: 'Intergalactic', cat: 'space' },
+            { word: 'Invention', cat: 'space' },
+            { word: 'Ion-Blaster', cat: 'space' },
+            { word: 'Infinity', cat: 'space' },
+            { word: 'Impulse', cat: 'space' },
+            { word: 'Ion-Drive', cat: 'space' },
+            { word: 'Interstellar', cat: 'space' },
+            { word: 'Interface', cat: 'space' },
+            { word: 'Iron-Bot', cat: 'space' },
+            { word: 'Impact', cat: 'space' },
+            { word: 'Interceptor', cat: 'space' },
+            { word: 'Ion-Shield', cat: 'space' },
+            { word: 'Infinite-Loop', cat: 'space' },
+            { word: 'Ignition', cat: 'space' },
+            { word: 'Illuminator', cat: 'space' },
+            { word: 'Image-Scanner', cat: 'space' },
+            { word: 'Impact-Crater', cat: 'space' },
+            { word: 'Implosion', cat: 'space' },
+            { word: 'Impulse-Engine', cat: 'space' },
+            { word: 'In-Orbit', cat: 'space' },
+            { word: 'Infrared', cat: 'space' },
+            { word: 'Injector', cat: 'space' },
+            { word: 'Inner-Planet', cat: 'space' },
+            { word: 'Input-Code', cat: 'space' },
+            { word: 'Instrument', cat: 'space' },
+            { word: 'Integrated', cat: 'space' },
+            { word: 'Intelligence', cat: 'space' },
+            { word: 'Intercom', cat: 'space' },
+            { word: 'Interplanetary', cat: 'space' },
+            { word: 'Ion-Beam', cat: 'space' },
+            { word: 'Ion-Thruster', cat: 'space' },
+            { word: 'Isotope', cat: 'space' },
+
+            // Superheroes & Magic (32)
+            { word: 'Incredible', cat: 'heroes' },
+            { word: 'Invincible', cat: 'heroes' },
+            { word: 'Illusion', cat: 'heroes' },
+            { word: 'Ice-Power', cat: 'heroes' },
+            { word: 'Imagination', cat: 'heroes' },
+            { word: 'Iron-Shield', cat: 'heroes' },
+            { word: 'Invisibility', cat: 'heroes' },
+            { word: 'Illumination', cat: 'heroes' },
+            { word: 'Incantation', cat: 'heroes' },
+            { word: 'Island-Quest', cat: 'heroes' },
+            { word: 'Ice-Wizard', cat: 'heroes' },
+            { word: 'Indestructible', cat: 'heroes' },
+            { word: 'Inspiration', cat: 'heroes' },
+            { word: 'Ice-Armor', cat: 'heroes' },
+            { word: 'Ice-Blast', cat: 'heroes' },
+            { word: 'Ice-Castle', cat: 'heroes' },
+            { word: 'Ice-Wand', cat: 'heroes' },
+            { word: 'Illusionist', cat: 'heroes' },
+            { word: 'Immortal', cat: 'heroes' },
+            { word: 'Impervious', cat: 'heroes' },
+            { word: 'Impulse-Power', cat: 'heroes' },
+            { word: 'Infinite-Energy', cat: 'heroes' },
+            { word: 'Infinity-Cape', cat: 'heroes' },
+            { word: 'Inner-Strength', cat: 'heroes' },
+            { word: 'Instant-Teleport', cat: 'heroes' },
+            { word: 'Invulnerable', cat: 'heroes' },
+            { word: 'Iron-Cloak', cat: 'heroes' },
+            { word: 'Iron-Gauntlet', cat: 'heroes' },
+            { word: 'Iron-Helmet', cat: 'heroes' },
+            { word: 'Iron-Will', cat: 'heroes' },
+            { word: 'Island-Guardian', cat: 'heroes' },
+            { word: 'Ivory-Staff', cat: 'heroes' },
+
+            // Yummy Snacks (32)
+            { word: 'Ice-Cream', cat: 'snacks' },
+            { word: 'Icing', cat: 'snacks' },
+            { word: 'Iced-Tea', cat: 'snacks' },
+            { word: 'Italian-Ice', cat: 'snacks' },
+            { word: 'Ice-Pop', cat: 'snacks' },
+            { word: 'Ice-Cube', cat: 'snacks' },
+            { word: 'Ice-Cream-Cone', cat: 'snacks' },
+            { word: 'Iced-Cookie', cat: 'snacks' },
+            { word: 'Ice-Slushie', cat: 'snacks' },
+            { word: 'Iced-Donut', cat: 'snacks' },
+            { word: 'Ice-Milk', cat: 'snacks' },
+            { word: 'Iced-Cocoa', cat: 'snacks' },
+            { word: 'Ice-Cream-Cake', cat: 'snacks' },
+            { word: 'Ice-Cream-Bar', cat: 'snacks' },
+            { word: 'Ice-Cream-Float', cat: 'snacks' },
+            { word: 'Ice-Cream-Sandwich', cat: 'snacks' },
+            { word: 'Ice-Cream-Soda', cat: 'snacks' },
+            { word: 'Ice-Cream-Sundae', cat: 'snacks' },
+            { word: 'Ice-Lolly', cat: 'snacks' },
+            { word: 'Iced-Biscuit', cat: 'snacks' },
+            { word: 'Iced-Brownie', cat: 'snacks' },
+            { word: 'Iced-Bun', cat: 'snacks' },
+            { word: 'Iced-Cake', cat: 'snacks' },
+            { word: 'Iced-Cupcake', cat: 'snacks' },
+            { word: 'Iced-Lemonade', cat: 'snacks' },
+            { word: 'Iced-Mocha', cat: 'snacks' },
+            { word: 'Iced-Pretzel', cat: 'snacks' },
+            { word: 'Iced-Waffle', cat: 'snacks' },
+            { word: 'Icing-Sugar', cat: 'snacks' },
+            { word: 'Instant-Noodles', cat: 'snacks' },
+            { word: 'Instant-Oatmeal', cat: 'snacks' },
+            { word: 'Instant-Pudding', cat: 'snacks' },
+
+            // Sports & Games (31)
+            { word: 'Ice-Hockey', cat: 'sports' },
+            { word: 'Ice-Skating', cat: 'sports' },
+            { word: 'Infield', cat: 'sports' },
+            { word: 'Infielder', cat: 'sports' },
+            { word: 'Inning', cat: 'sports' },
+            { word: 'Instant-Replay', cat: 'sports' },
+            { word: 'Interception', cat: 'sports' },
+            { word: 'Intramural', cat: 'sports' },
+            { word: 'Invitational', cat: 'sports' },
+            { word: 'Iron-Man-Race', cat: 'sports' },
+            { word: 'Island-Hop', cat: 'sports' },
+            { word: 'Ice-Arena', cat: 'sports' },
+            { word: 'Ice-Dancer', cat: 'sports' },
+            { word: 'Ice-Puck', cat: 'sports' },
+            { word: 'Ice-Rink', cat: 'sports' },
+            { word: 'Ice-Sled', cat: 'sports' },
+            { word: 'In-Bounds', cat: 'sports' },
+            { word: 'In-Goal', cat: 'sports' },
+            { word: 'Indoor-Soccer', cat: 'sports' },
+            { word: 'Indoor-Track', cat: 'sports' },
+            { word: 'Inline-Skate', cat: 'sports' },
+            { word: 'Inner-Tube', cat: 'sports' },
+            { word: 'Inside-Pitch', cat: 'sports' },
+            { word: 'Intentional-Walk', cat: 'sports' },
+            { word: 'Intermission', cat: 'sports' },
+            { word: 'International-Cup', cat: 'sports' },
+            { word: 'Inventory', cat: 'sports' },
+            { word: 'Invisible-Maze', cat: 'sports' },
+            { word: 'Iron-Club', cat: 'sports' },
+            { word: 'Island-Race', cat: 'sports' },
+            { word: 'Ivory-Chess', cat: 'sports' },
+
+            // Nature & Weather (31)
+            { word: 'Island', cat: 'nature' },
+            { word: 'Iceberg', cat: 'nature' },
+            { word: 'Ice-Cap', cat: 'nature' },
+            { word: 'Ice-Cave', cat: 'nature' },
+            { word: 'Ice-Crystal', cat: 'nature' },
+            { word: 'Ice-Fall', cat: 'nature' },
+            { word: 'Ice-Field', cat: 'nature' },
+            { word: 'Ice-Floe', cat: 'nature' },
+            { word: 'Ice-Fog', cat: 'nature' },
+            { word: 'Ice-Sheet', cat: 'nature' },
+            { word: 'Ice-Storm', cat: 'nature' },
+            { word: 'Igneous-Rock', cat: 'nature' },
+            { word: 'Inlet', cat: 'nature' },
+            { word: 'Indian-Summer', cat: 'nature' },
+            { word: 'Indigo-Sky', cat: 'nature' },
+            { word: 'Inland-Sea', cat: 'nature' },
+            { word: 'Iris-Flower', cat: 'nature' },
+            { word: 'Ironwood', cat: 'nature' },
+            { word: 'Island-Breeze', cat: 'nature' },
+            { word: 'Island-Cove', cat: 'nature' },
+            { word: 'Island-Lagoon', cat: 'nature' },
+            { word: 'Island-Peak', cat: 'nature' },
+            { word: 'Island-Reef', cat: 'nature' },
+            { word: 'Island-Volcano', cat: 'nature' },
+            { word: 'Isthmus', cat: 'nature' },
+            { word: 'Ivy-Vine', cat: 'nature' },
+            { word: 'Ice-Bridge', cat: 'nature' },
+            { word: 'Ice-Canyon', cat: 'nature' },
+            { word: 'Ice-Glacier', cat: 'nature' },
+            { word: 'Ice-Pond', cat: 'nature' },
+            { word: 'Ice-River', cat: 'nature' },
+
+            // Music & Art (31)
+            { word: 'Illustration', cat: 'arts' },
+            { word: 'Illustrator', cat: 'arts' },
+            { word: 'Imagery', cat: 'arts' },
+            { word: 'Improvisation', cat: 'arts' },
+            { word: 'Indigo-Paint', cat: 'arts' },
+            { word: 'Ink-Drawing', cat: 'arts' },
+            { word: 'Ink-Pen', cat: 'arts' },
+            { word: 'Ink-Sketch', cat: 'arts' },
+            { word: 'Inkwell', cat: 'arts' },
+            { word: 'Installation', cat: 'arts' },
+            { word: 'Instrumental', cat: 'arts' },
+            { word: 'Interlude', cat: 'arts' },
+            { word: 'Intermezzo', cat: 'arts' },
+            { word: 'Intonation', cat: 'arts' },
+            { word: 'Intro', cat: 'arts' },
+            { word: 'Inventive-Art', cat: 'arts' },
+            { word: 'Iridescent', cat: 'arts' },
+            { word: 'Ivory-Keys', cat: 'arts' },
+            { word: 'Ice-Sculpture', cat: 'arts' },
+            { word: 'Icon-Design', cat: 'arts' },
+            { word: 'Idyll', cat: 'arts' },
+            { word: 'Illuminated-Manuscript', cat: 'arts' },
+            { word: 'Image', cat: 'arts' },
+            { word: 'Impressionism', cat: 'arts' },
+            { word: 'Imprint', cat: 'arts' },
+            { word: 'Incidental-Music', cat: 'arts' },
+            { word: 'Indie-Band', cat: 'arts' },
+            { word: 'Inlay-Art', cat: 'arts' },
+            { word: 'Inspired-Song', cat: 'arts' },
+            { word: 'Instrument-Case', cat: 'arts' },
+            { word: 'Interval', cat: 'arts' }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. APPLICATION STATE & DOM REFERENCES
+         * ============================================================================
+         */
+        const state = {
+            selectedCategory: 'all',
+            currentA: A_WORDS[127], // Awesome
+            currentI: I_WORDS[0],   // Iguana
+            lockA: false,
+            lockI: false,
+            isSpinning: false,
+            favorites: []
+        };
+
+        // Load favorites from localStorage safely
+        try {
+            const saved = localStorage.getItem('ai_acronym_kids_favorites_v1');
+            if (saved) state.favorites = JSON.parse(saved);
+        } catch (e) {
+            console.warn('Could not load saved favorites:', e);
+        }
+
+        // DOM Elements
+        const els = {
+            categoryContainer: document.getElementById('categoryContainer'),
+            activeVibeLabel: document.getElementById('activeVibeLabel'),
+            poolStatsLabel: document.getElementById('poolStatsLabel'),
+            wordADisplay: document.getElementById('wordADisplay'),
+            wordIDisplay: document.getElementById('wordIDisplay'),
+            tagADisplay: document.getElementById('tagADisplay'),
+            tagIDisplay: document.getElementById('tagIDisplay'),
+            cardA: document.getElementById('cardA'),
+            cardI: document.getElementById('cardI'),
+            lockABtn: document.getElementById('lockABtn'),
+            lockIBtn: document.getElementById('lockIBtn'),
+            lockAIcon: document.getElementById('lockAIcon'),
+            lockIIcon: document.getElementById('lockIIcon'),
+            lockAText: document.getElementById('lockAText'),
+            lockIText: document.getElementById('lockIText'),
+            generateBtn: document.getElementById('generateBtn'),
+            diceIcon: document.getElementById('diceIcon'),
+            copyBtn: document.getElementById('copyBtn'),
+            favoriteBtn: document.getElementById('favoriteBtn'),
+            heartIcon: document.getElementById('heartIcon'),
+            favoriteBtnText: document.getElementById('favoriteBtnText'),
+            openFavoritesBtn: document.getElementById('openFavoritesBtn'),
+            favCountBadge: document.getElementById('favCountBadge'),
+            drawerBackdrop: document.getElementById('drawerBackdrop'),
+            favoritesDrawer: document.getElementById('favoritesDrawer'),
+            closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+            favoritesList: document.getElementById('favoritesList'),
+            drawerCountBadge: document.getElementById('drawerCountBadge'),
+            clearAllFavsBtn: document.getElementById('clearAllFavsBtn'),
+            themeToggleBtn: document.getElementById('themeToggleBtn'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage')
+        };
+
+        /**
+         * ============================================================================
+         * 3. HELPER UTILITIES
+         * ============================================================================
+         */
+        let toastTimeout = null;
+        function showToast(msg) {
+            els.toastMessage.textContent = msg;
+            els.toast.classList.remove('opacity-0', 'translate-y-4');
+            els.toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                els.toast.classList.remove('opacity-100', 'translate-y-0');
+                els.toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        function copyTextToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied to clipboard!');
+            } catch (err) {
+                showToast('Unable to copy');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function getCategoryLabel(catId) {
+            const found = CATEGORIES.find(c => c.id === catId);
+            return found ? found.label : 'General';
+        }
+
+        function getFilteredPool(wordList) {
+            if (state.selectedCategory === 'all') return wordList;
+            const filtered = wordList.filter(item => item.cat === state.selectedCategory);
+            return filtered.length > 0 ? filtered : wordList;
+        }
+
+        function pickRandom(arr, excludeWord = null) {
+            if (arr.length <= 1) return arr[0];
+            let candidate;
+            let attempts = 0;
+            do {
+                candidate = arr[Math.floor(Math.random() * arr.length)];
+                attempts++;
+            } while (excludeWord && candidate.word === excludeWord && attempts < 10);
+            return candidate;
+        }
+
+        /**
+         * ============================================================================
+         * 5. RENDER & UI SYNCHRONIZATION
+         * ============================================================================
+         */
+        function renderCategories() {
+            els.categoryContainer.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const isActive = state.selectedCategory === cat.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isActive
+                    ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-md shadow-indigo-500/25 transition-all'
+                    : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/80 dark:bg-cyber-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-cyber-700 border border-slate-200/80 dark:border-slate-700/70 transition-all';
+                btn.innerHTML = `<span class="mr-1.5">${cat.icon}</span>${cat.label}`;
+                btn.addEventListener('click', () => {
+                    state.selectedCategory = cat.id;
+                    els.activeVibeLabel.textContent = cat.label;
+                    updatePoolStats();
+                    renderCategories();
+                    triggerGenerate();
+                });
+                els.categoryContainer.appendChild(btn);
+            });
+        }
+
+        function updatePoolStats() {
+            if (!els.poolStatsLabel) return;
+            const poolA = getFilteredPool(A_WORDS);
+            const poolI = getFilteredPool(I_WORDS);
+            const combos = (poolA.length * poolI.length).toLocaleString();
+            els.poolStatsLabel.textContent = `(${poolA.length + poolI.length} words • ${combos} combos)`;
+        }
+
+        function updateLockUI() {
+            // Card A Lock State
+            if (state.lockA) {
+                els.cardA.classList.add('border-indigo-500', 'dark:border-indigo-500', 'ring-2', 'ring-indigo-500/20');
+                els.cardA.classList.remove('border-slate-200/80', 'dark:border-slate-700/70');
+                els.lockABtn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600', 'dark:bg-indigo-600', 'dark:text-white');
+                els.lockABtn.classList.remove('bg-white', 'dark:bg-cyber-900', 'text-slate-500', 'dark:text-slate-400');
+                els.lockAText.textContent = 'Locked';
+                els.lockAIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />`;
+            } else {
+                els.cardA.classList.remove('border-indigo-500', 'dark:border-indigo-500', 'ring-2', 'ring-indigo-500/20');
+                els.cardA.classList.add('border-slate-200/80', 'dark:border-slate-700/70');
+                els.lockABtn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600', 'dark:bg-indigo-600', 'dark:text-white');
+                els.lockABtn.classList.add('bg-white', 'dark:bg-cyber-900', 'text-slate-500', 'dark:text-slate-400');
+                els.lockAText.textContent = 'Unlocked';
+                els.lockAIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />`;
+            }
+
+            // Card I Lock State
+            if (state.lockI) {
+                els.cardI.classList.add('border-cyan-500', 'dark:border-cyan-500', 'ring-2', 'ring-cyan-500/20');
+                els.cardI.classList.remove('border-slate-200/80', 'dark:border-slate-700/70');
+                els.lockIBtn.classList.add('bg-cyan-600', 'text-white', 'border-cyan-600', 'dark:bg-cyan-600', 'dark:text-white');
+                els.lockIBtn.classList.remove('bg-white', 'dark:bg-cyber-900', 'text-slate-500', 'dark:text-slate-400');
+                els.lockIText.textContent = 'Locked';
+                els.lockIIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />`;
+            } else {
+                els.cardI.classList.remove('border-cyan-500', 'dark:border-cyan-500', 'ring-2', 'ring-cyan-500/20');
+                els.cardI.classList.add('border-slate-200/80', 'dark:border-slate-700/70');
+                els.lockIBtn.classList.remove('bg-cyan-600', 'text-white', 'border-cyan-600', 'dark:bg-cyan-600', 'dark:text-white');
+                els.lockIBtn.classList.add('bg-white', 'dark:bg-cyber-900', 'text-slate-500', 'dark:text-slate-400');
+                els.lockIText.textContent = 'Unlocked';
+                els.lockIIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />`;
+            }
+        }
+
+        function isCurrentFavorited() {
+            const key = `${state.currentA.word}|${state.currentI.word}`;
+            return state.favorites.some(f => f.id === key);
+        }
+
+        function updateFavoriteButtonUI() {
+            const saved = isCurrentFavorited();
+            if (saved) {
+                els.heartIcon.setAttribute('fill', 'currentColor');
+                els.heartIcon.classList.add('text-rose-500', 'scale-110');
+                els.favoriteBtnText.textContent = 'Saved';
+                els.favoriteBtn.classList.add('border-rose-300', 'dark:border-rose-800', 'bg-rose-50/80', 'dark:bg-rose-950/40', 'text-rose-600', 'dark:text-rose-300');
+            } else {
+                els.heartIcon.setAttribute('fill', 'none');
+                els.heartIcon.classList.remove('text-rose-500', 'scale-110');
+                els.favoriteBtnText.textContent = 'Save';
+                els.favoriteBtn.classList.remove('border-rose-300', 'dark:border-rose-800', 'bg-rose-50/80', 'dark:bg-rose-950/40', 'text-rose-600', 'dark:text-rose-300');
+            }
+        }
+
+        function renderCurrentAcronym(animate = true) {
+            els.wordADisplay.textContent = state.currentA.word;
+            els.tagADisplay.textContent = getCategoryLabel(state.currentA.cat);
+
+            els.wordIDisplay.textContent = state.currentI.word;
+            els.tagIDisplay.textContent = getCategoryLabel(state.currentI.cat);
+
+            if (animate) {
+                if (!state.lockA) {
+                    els.wordADisplay.classList.remove('word-reveal');
+                    void els.wordADisplay.offsetWidth; // trigger reflow
+                    els.wordADisplay.classList.add('word-reveal');
+                }
+                if (!state.lockI) {
+                    els.wordIDisplay.classList.remove('word-reveal');
+                    void els.wordIDisplay.offsetWidth;
+                    els.wordIDisplay.classList.add('word-reveal');
+                }
+            }
+
+            updateFavoriteButtonUI();
+        }
+
+        /**
+         * ============================================================================
+         * 5. SLOT-MACHINE GENERATION ANIMATION
+         * ============================================================================
+         */
+        function triggerGenerate() {
+            if (state.isSpinning) return;
+
+            if (state.lockA && state.lockI) {
+                showToast('Unlock at least one word to generate!');
+                return;
+            }
+
+            state.isSpinning = true;
+            els.diceIcon.classList.add('animate-spin');
+
+            const poolA = getFilteredPool(A_WORDS);
+            const poolI = getFilteredPool(I_WORDS);
+
+            const finalA = state.lockA ? state.currentA : pickRandom(poolA, state.currentA.word);
+            const finalI = state.lockI ? state.currentI : pickRandom(poolI, state.currentI.word);
+
+            if (!state.lockA) els.wordADisplay.classList.add('animate-slot-blur', 'opacity-70');
+            if (!state.lockI) els.wordIDisplay.classList.add('animate-slot-blur', 'opacity-70');
+
+            let ticks = 0;
+            const totalTicks = 7;
+            const interval = setInterval(() => {
+                ticks++;
+                if (!state.lockA) {
+                    els.wordADisplay.textContent = poolA[Math.floor(Math.random() * poolA.length)].word;
+                }
+                if (!state.lockI) {
+                    els.wordIDisplay.textContent = poolI[Math.floor(Math.random() * poolI.length)].word;
+                }
+
+                if (ticks >= totalTicks) {
+                    clearInterval(interval);
+                    els.wordADisplay.classList.remove('animate-slot-blur', 'opacity-70');
+                    els.wordIDisplay.classList.remove('animate-slot-blur', 'opacity-70');
+                    els.diceIcon.classList.remove('animate-spin');
+
+                    state.currentA = finalA;
+                    state.currentI = finalI;
+                    state.isSpinning = false;
+                    renderCurrentAcronym(true);
+                }
+            }, 42);
+        }
+
+        /**
+         * ============================================================================
+         * 7. FAVORITES MANAGEMENT & DRAWER
+         * ============================================================================
+         */
+        function saveFavoritesToStorage() {
+            try {
+                localStorage.setItem('ai_acronym_kids_favorites_v1', JSON.stringify(state.favorites));
+            } catch (e) {
+                console.warn('Storage quota exceeded or unavailable');
+            }
+            renderFavoritesList();
+            updateFavoriteButtonUI();
+        }
+
+        function toggleFavoriteCurrent() {
+            const id = `${state.currentA.word}|${state.currentI.word}`;
+            const existingIndex = state.favorites.findIndex(f => f.id === id);
+
+            if (existingIndex > -1) {
+                state.favorites.splice(existingIndex, 1);
+                showToast('Removed from saved');
+            } else {
+                state.favorites.unshift({
+                    id,
+                    a: state.currentA.word,
+                    i: state.currentI.word,
+                    catA: getCategoryLabel(state.currentA.cat),
+                    catI: getCategoryLabel(state.currentI.cat),
+                    timestamp: Date.now()
+                });
+                showToast('Saved to favorites!');
+            }
+            saveFavoritesToStorage();
+        }
+
+        function renderFavoritesList() {
+            const count = state.favorites.length;
+            els.favCountBadge.textContent = count;
+            els.drawerCountBadge.textContent = count;
+
+            if (count > 0) {
+                els.clearAllFavsBtn.classList.remove('hidden');
+            } else {
+                els.clearAllFavsBtn.classList.add('hidden');
+            }
+
+            if (count === 0) {
+                els.favoritesList.innerHTML = `
+                    <div class="h-64 flex flex-col items-center justify-center text-center px-4">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-cyber-800 flex items-center justify-center text-slate-400 mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                        </div>
+                        <p class="font-medium text-sm text-slate-700 dark:text-slate-300">No saved acronyms yet!</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Click "Save" on your favorite A.I. combinations to keep them here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            els.favoritesList.innerHTML = '';
+            state.favorites.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-2xl bg-slate-50 dark:bg-cyber-800/70 border border-slate-200/80 dark:border-slate-700/70 flex items-center justify-between gap-3 transition-all';
+                card.innerHTML = `
+                    <div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">
+                            <span class="text-indigo-600 dark:text-indigo-400">A</span>${item.a.slice(1)}
+                            <span class="text-cyan-600 dark:text-cyan-400">I</span>${item.i.slice(1)}
+                        </h3>
+                        <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                            ${item.catA || ''} • ${item.catI || ''}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-action="copy" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-white dark:hover:bg-cyber-700 transition-colors" title="Copy">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                        </button>
+                        <button type="button" data-action="delete" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-white dark:hover:bg-cyber-700 transition-colors" title="Delete">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                card.querySelector('[data-action="copy"]').addEventListener('click', () => {
+                    copyTextToClipboard(`A.I. = ${item.a} ${item.i}`);
+                });
+
+                card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+                    state.favorites = state.favorites.filter(f => f.id !== item.id);
+                    saveFavoritesToStorage();
+                    showToast('Deleted from saved');
+                });
+
+                els.favoritesList.appendChild(card);
+            });
+        }
+
+        function openDrawer() {
+            els.drawerBackdrop.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                els.drawerBackdrop.classList.remove('opacity-0');
+                els.favoritesDrawer.classList.remove('translate-x-full');
+            });
+        }
+
+        function closeDrawer() {
+            els.drawerBackdrop.classList.add('opacity-0');
+            els.favoritesDrawer.classList.add('translate-x-full');
+            setTimeout(() => {
+                els.drawerBackdrop.classList.add('hidden');
+            }, 300);
+        }
+
+        /**
+         * ============================================================================
+         * 8. EVENT LISTENERS & INITIALIZATION
+         * ============================================================================
+         */
+        els.generateBtn.addEventListener('click', triggerGenerate);
+
+        els.lockABtn.addEventListener('click', () => {
+            state.lockA = !state.lockA;
+            updateLockUI();
+            showToast(state.lockA ? `Locked "${state.currentA.word}"` : 'Unlocked "A" word');
+        });
+
+        els.lockIBtn.addEventListener('click', () => {
+            state.lockI = !state.lockI;
+            updateLockUI();
+            showToast(state.lockI ? `Locked "${state.currentI.word}"` : 'Unlocked "I" word');
+        });
+
+        els.copyBtn.addEventListener('click', () => {
+            const text = `A.I. = ${state.currentA.word} ${state.currentI.word}`;
+            copyTextToClipboard(text);
+        });
+
+        els.favoriteBtn.addEventListener('click', toggleFavoriteCurrent);
+
+        // Drawer controls
+        els.openFavoritesBtn.addEventListener('click', openDrawer);
+        els.closeDrawerBtn.addEventListener('click', closeDrawer);
+        els.drawerBackdrop.addEventListener('click', closeDrawer);
+        els.clearAllFavsBtn.addEventListener('click', () => {
+            state.favorites = [];
+            saveFavoritesToStorage();
+            showToast('Cleared all saved acronyms');
+        });
+
+        // Dark / Light mode toggle
+        els.themeToggleBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // Keyboard shortcuts: Spacebar to generate, Escape to close drawer
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDrawer();
+                return;
+            }
+            if (e.code === 'Space') {
+                // Prevent triggering if user is focused on an interactive button
+                const activeTag = document.activeElement?.tagName;
+                if (activeTag === 'BUTTON' || activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+                    return;
+                }
+                e.preventDefault();
+                triggerGenerate();
+            }
+        });
+
+        // Boot application
+        renderCategories();
+        updatePoolStats();
+        updateLockUI();
+        renderCurrentAcronym(false);
+        renderFavoritesList();
+    </script>
+</body>
+</html>
